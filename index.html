@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opioid Dosage Converter - Medical Calculator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.98);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px;
+            color: white;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .disclaimer {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px 40px;
+            color: #856404;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .input-section {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: 15px;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Inter', sans-serif;
+            background: white;
+            transition: all 0.3s ease;
+            color: #2d3748;
+        }
+
+        select:focus, input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            transform: translateY(-1px);
+        }
+
+        input[type="number"] {
+            font-weight: 600;
+        }
+
+        .convert-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .convert-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .convert-btn:active {
+            transform: translateY(0);
+        }
+
+        .results-section {
+            margin-top: 30px;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            font-size: 1.75rem;
+            color: #2d3748;
+            font-weight: 700;
+        }
+
+        .duration-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 15px;
+            border: 2px solid #e2e8f0;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.15);
+            transform: translateX(5px);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .drug-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .duration-info {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .duration-tag {
+            background: #e0e7ff;
+            color: #5a67d8;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .detail-item {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .detail-label {
+            font-size: 0.8rem;
+            color: #718096;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .detail-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .roa-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            color: #a0aec0;
+            font-size: 1.1rem;
+        }
+
+        .no-results svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+
+            .input-row {
+                grid-template-columns: 1fr;
+            }
+
+            .result-details {
+                grid-template-columns: 1fr;
+            }
+
+            .content {
+                padding: 20px;
+            }
+        }
+
+        .warning-note {
+            background: #fee;
+            border-left: 4px solid #e53e3e;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            color: #742a2a;
+            font-size: 0.875rem;
+        }
+
+        .equivalent-dose {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Opioid Dosage Converter</h1>
+            <p>Professional Medical Dose Conversion Calculator</p>
+        </div>
+
+        <div class="disclaimer">
+            <strong>Medical Disclaimer:</strong> This calculator is for educational and reference purposes only. Always consult with a qualified healthcare professional before making any medication decisions. Opioid conversions are complex and patient-specific factors must be considered.
+        </div>
+
+        <div class="content">
+            <div class="input-section">
+                <form id="converterForm">
+                    <div class="form-group">
+                        <label>Input Medication & Dosage</label>
+                        <div class="input-row">
+                            <select id="sourceOpioid" required>
+                                <option value="">Select Opioid...</option>
+                                <option value="morphine">Morphine</option>
+                                <option value="oxycodone">Oxycodone</option>
+                                <option value="hydrocodone">Hydrocodone</option>
+                                <option value="hydromorphone">Hydromorphone</option>
+                                <option value="fentanyl">Fentanyl</option>
+                                <option value="methadone">Methadone</option>
+                                <option value="codeine">Codeine</option>
+                                <option value="tramadol">Tramadol</option>
+                                <option value="oxymorphone">Oxymorphone</option>
+                                <option value="buprenorphine">Buprenorphine</option>
+                                <option value="tapentadol">Tapentadol</option>
+                                <option value="meperidine">Meperidine (Demerol)</option>
+                            </select>
+                            <input type="number" id="dosage" placeholder="Dose" step="0.01" min="0" required>
+                            <select id="sourceROA" required>
+                                <option value="">Route...</option>
+                                <option value="PO">PO (Oral)</option>
+                                <option value="IV">IV (Intravenous)</option>
+                                <option value="SC">SC (Subcutaneous)</option>
+                                <option value="IM">IM (Intramuscular)</option>
+                                <option value="TD">TD (Transdermal)</option>
+                                <option value="SL">SL (Sublingual)</option>
+                                <option value="PR">PR (Rectal)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="convert-btn">
+                        Calculate Equivalent Doses
+                    </button>
+                </form>
+
+                <div class="warning-note">
+                    <strong>Clinical Considerations:</strong> These conversions are approximate. Consider patient factors: age, renal/hepatic function, prior opioid exposure, incomplete cross-tolerance, and individual metabolism. Always start with lower doses when switching opioids.
+                </div>
+            </div>
+
+            <div class="results-section" id="resultsSection" style="display: none;">
+                <div class="results-header">
+                    <h2>Equivalent Doses</h2>
+                    <div class="duration-badge">Sorted: Longest → Shortest Duration</div>
+                </div>
+                <div id="resultsContainer"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Comprehensive opioid database with conversion factors and pharmacokinetic data
+        const opioidDatabase = {
+            morphine: {
+                name: 'Morphine',
+                mmeFactors: {
+                    PO: 1,      // Reference standard
+                    IV: 3,      // IV is 3x more potent than PO
+                    SC: 3,
+                    IM: 3,
+                    PR: 1,
+                    TD: null,
+                    SL: 2
+                },
+                duration: {
+                    immediate: 240,  // 4 hours in minutes
+                    extended: 720    // 12 hours for ER formulations
+                },
+                onset: 30,
+                peak: 60
+            },
+            oxycodone: {
+                name: 'Oxycodone',
+                mmeFactors: {
+                    PO: 1.5,    // 1mg oxycodone = 1.5mg morphine PO
+                    IV: 4.5,
+                    SC: 4.5,
+                    IM: 4.5,
+                    PR: 1.5,
+                    TD: null,
+                    SL: 3
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720    // 12 hours
+                },
+                onset: 20,
+                peak: 60
+            },
+            hydrocodone: {
+                name: 'Hydrocodone',
+                mmeFactors: {
+                    PO: 1,
+                    IV: null,
+                    SC: null,
+                    IM: null,
+                    PR: 1,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720
+                },
+                onset: 30,
+                peak: 90
+            },
+            hydromorphone: {
+                name: 'Hydromorphone (Dilaudid)',
+                mmeFactors: {
+                    PO: 4,      // 1mg hydromorphone = 4mg morphine PO
+                    IV: 20,     // Very potent IV
+                    SC: 20,
+                    IM: 20,
+                    PR: 4,
+                    TD: null,
+                    SL: 8
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720
+                },
+                onset: 15,
+                peak: 30
+            },
+            fentanyl: {
+                name: 'Fentanyl',
+                mmeFactors: {
+                    PO: null,
+                    IV: 300,    // 0.1mg fentanyl IV = 30mg morphine IV = 100mg morphine PO
+                    SC: 300,
+                    IM: 300,
+                    PR: null,
+                    TD: 150,    // Transdermal patch (mcg/hr converted)
+                    SL: 150
+                },
+                duration: {
+                    immediate: 120,  // 2 hours (short-acting)
+                    extended: 4320   // 72 hours for TD patch
+                },
+                onset: 5,
+                peak: 15
+            },
+            methadone: {
+                name: 'Methadone',
+                mmeFactors: {
+                    PO: 3,      // Complex, dose-dependent (3-15x)
+                    IV: 9,
+                    SC: 9,
+                    IM: 9,
+                    PR: 3,
+                    TD: null,
+                    SL: 6
+                },
+                duration: {
+                    immediate: 1440,  // 24 hours (very long-acting)
+                    extended: 1440
+                },
+                onset: 60,
+                peak: 180,
+                note: 'Complex conversion - ratio increases with dose'
+            },
+            codeine: {
+                name: 'Codeine',
+                mmeFactors: {
+                    PO: 0.15,   // Weak opioid
+                    IV: 0.45,
+                    SC: 0.45,
+                    IM: 0.45,
+                    PR: 0.15,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720
+                },
+                onset: 30,
+                peak: 90
+            },
+            tramadol: {
+                name: 'Tramadol',
+                mmeFactors: {
+                    PO: 0.1,    // Very weak opioid activity
+                    IV: 0.2,
+                    SC: 0.2,
+                    IM: 0.2,
+                    PR: 0.1,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 360,  // 6 hours
+                    extended: 1440   // 24 hours
+                },
+                onset: 60,
+                peak: 120
+            },
+            oxymorphone: {
+                name: 'Oxymorphone (Opana)',
+                mmeFactors: {
+                    PO: 3,      // Potent
+                    IV: 30,     // Very potent IV
+                    SC: 30,
+                    IM: 30,
+                    PR: 10,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720
+                },
+                onset: 30,
+                peak: 60
+            },
+            buprenorphine: {
+                name: 'Buprenorphine',
+                mmeFactors: {
+                    PO: null,
+                    IV: 75,     // Partial agonist - complex dosing
+                    SC: 75,
+                    IM: 75,
+                    PR: null,
+                    TD: 75,
+                    SL: 40      // Common route for MAT
+                },
+                duration: {
+                    immediate: 1440,  // 24+ hours (long-acting)
+                    extended: 10080   // 7 days for TD
+                },
+                onset: 30,
+                peak: 180,
+                note: 'Partial agonist - ceiling effect'
+            },
+            tapentadol: {
+                name: 'Tapentadol (Nucynta)',
+                mmeFactors: {
+                    PO: 0.4,    // Dual mechanism (opioid + NRI)
+                    IV: null,
+                    SC: null,
+                    IM: null,
+                    PR: null,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 240,  // 4 hours
+                    extended: 720
+                },
+                onset: 30,
+                peak: 60
+            },
+            meperidine: {
+                name: 'Meperidine (Demerol)',
+                mmeFactors: {
+                    PO: 0.1,    // Not recommended for chronic use
+                    IV: 0.4,
+                    SC: 0.4,
+                    IM: 0.4,
+                    PR: null,
+                    TD: null,
+                    SL: null
+                },
+                duration: {
+                    immediate: 180,  // 3 hours (short)
+                    extended: 180
+                },
+                onset: 15,
+                peak: 60,
+                note: 'Not recommended for chronic use - toxic metabolite'
+            }
+        };
+
+        document.getElementById('converterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            calculateConversions();
+        });
+
+        function calculateConversions() {
+            const sourceOpioid = document.getElementById('sourceOpioid').value;
+            const dosage = parseFloat(document.getElementById('dosage').value);
+            const sourceROA = document.getElementById('sourceROA').value;
+
+            if (!sourceOpioid || !dosage || !sourceROA) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const sourceDrug = opioidDatabase[sourceOpioid];
+            const sourceFactor = sourceDrug.mmeFactors[sourceROA];
+
+            if (sourceFactor === null) {
+                alert(`${sourceDrug.name} is not available via ${sourceROA} route`);
+                return;
+            }
+
+            // Convert to MME (Morphine Milligram Equivalents)
+            const mmeValue = dosage * sourceFactor;
+
+            // Calculate all conversions
+            const conversions = [];
+
+            for (const [drugKey, drugData] of Object.entries(opioidDatabase)) {
+                if (drugKey === sourceOpioid) continue;
+
+                for (const [roa, factor] of Object.entries(drugData.mmeFactors)) {
+                    if (factor === null) continue;
+
+                    const equivalentDose = mmeValue / factor;
+                    const duration = drugData.duration.immediate;
+
+                    conversions.push({
+                        drug: drugData.name,
+                        roa: roa,
+                        dose: equivalentDose,
+                        duration: duration,
+                        onset: drugData.onset,
+                        peak: drugData.peak,
+                        note: drugData.note || null
+                    });
+                }
+            }
+
+            // Sort by duration (longest to shortest)
+            conversions.sort((a, b) => b.duration - a.duration);
+
+            displayResults(conversions, sourceOpioid, dosage, sourceROA, mmeValue);
+        }
+
+        function displayResults(conversions, sourceOpioid, sourceDose, sourceROA, mmeValue) {
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsContainer = document.getElementById('resultsContainer');
+
+            resultsContainer.innerHTML = '';
+
+            // Add source medication info card
+            const sourceDrug = opioidDatabase[sourceOpioid];
+            const sourceCard = document.createElement('div');
+            sourceCard.className = 'result-card';
+            sourceCard.style.borderColor = '#48bb78';
+            sourceCard.style.background = 'linear-gradient(135deg, #f0fff4 0%, #c6f6d5 100%)';
+            sourceCard.innerHTML = `
+                <div class="result-header">
+                    <div>
+                        <span class="drug-name">${sourceDrug.name}</span>
+                        <span class="roa-badge">${sourceROA}</span>
+                    </div>
+                    <div class="duration-info">
+                        <span class="duration-tag">Input Medication</span>
+                    </div>
+                </div>
+                <div class="result-details">
+                    <div class="detail-item">
+                        <div class="detail-label">Dose</div>
+                        <div class="detail-value">${sourceDose.toFixed(2)} mg</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">MME (Morphine Equivalent)</div>
+                        <div class="detail-value">${mmeValue.toFixed(2)} mg</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Duration</div>
+                        <div class="detail-value">${(sourceDrug.duration.immediate / 60).toFixed(1)} hrs</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Onset</div>
+                        <div class="detail-value">${sourceDrug.onset} min</div>
+                    </div>
+                </div>
+            `;
+            resultsContainer.appendChild(sourceCard);
+
+            // Add all conversions
+            conversions.forEach((conversion, index) => {
+                const card = document.createElement('div');
+                card.className = 'result-card';
+                card.style.animationDelay = `${index * 0.05}s`;
+
+                const durationHours = (conversion.duration / 60).toFixed(1);
+                const durationClass = conversion.duration >= 720 ? 'long-acting' :
+                                    conversion.duration >= 360 ? 'medium-acting' : 'short-acting';
+
+                card.innerHTML = `
+                    <div class="result-header">
+                        <div>
+                            <span class="drug-name">${conversion.drug}</span>
+                            <span class="roa-badge">${conversion.roa}</span>
+                        </div>
+                        <div class="duration-info">
+                            <span class="duration-tag">${durationHours} hrs</span>
+                        </div>
+                    </div>
+                    <div class="result-details">
+                        <div class="detail-item">
+                            <div class="detail-label">Equivalent Dose</div>
+                            <div class="detail-value">${conversion.dose.toFixed(2)} mg</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Duration of Action</div>
+                            <div class="detail-value">${durationHours} hours</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Onset Time</div>
+                            <div class="detail-value">${conversion.onset} min</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Peak Effect</div>
+                            <div class="detail-value">${conversion.peak} min</div>
+                        </div>
+                    </div>
+                    ${conversion.note ? `<div class="warning-note" style="margin-top: 15px; font-size: 0.8rem;">${conversion.note}</div>` : ''}
+                `;
+
+                resultsContainer.appendChild(card);
+            });
+
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function formatDuration(minutes) {
+            if (minutes >= 1440) {
+                return `${(minutes / 1440).toFixed(1)} days`;
+            } else if (minutes >= 60) {
+                return `${(minutes / 60).toFixed(1)} hours`;
+            } else {
+                return `${minutes} minutes`;
+            }
+        }
+    </script>
+</body>
+</html>
